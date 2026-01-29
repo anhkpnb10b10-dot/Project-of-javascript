@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phòng Trưng Bày Ảnh Tương Tác - JavaScript</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2c3e50;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+        }
+        
+        h1 {
+            color: var(--secondary-color);
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+        
+        .instructions {
+            background-color: #f8f9fa;
+            border-left: 4px solid var(--primary-color);
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.95rem;
+        }
+        
+        .gallery-container {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .main-display {
+            position: relative;
+            height: 500px;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        
+        #image {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            transition: var(--transition);
+            position: relative;
+        }
+        
+        #image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 1;
+            opacity: 0;
+            transition: var(--transition);
+        }
+        
+        #image.active::before {
+            opacity: 1;
+        }
+        
+        #image p {
+            font-size: 1.8rem;
+            color: #666;
+            text-align: center;
+            padding: 30px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            max-width: 80%;
+            z-index: 2;
+            transition: var(--transition);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        #image.active p {
+            background-color: rgba(255, 255, 255, 0.95);
+            color: var(--dark-color);
+            font-weight: 600;
+            transform: translateY(-10px);
+        }
+        
+        .image-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+            color: white;
+            padding: 20px;
+            transform: translateY(100%);
+            transition: var(--transition);
+            z-index: 3;
+        }
+        
+        #image.active .image-info {
+            transform: translateY(0);
+        }
+        
+        .thumbnail-container {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+        }
+        
+        .thumbnail-container h3 {
+            color: var(--secondary-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .thumbnail-container h3 i {
+            color: var(--primary-color);
+        }
+        
+        .preview {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 20px;
+        }
+        
+        .previewPic {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            border: 3px solid transparent;
+        }
+        
+        .previewPic:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            border-color: var(--primary-color);
+        }
+        
+        .previewPic.active {
+            border-color: var(--accent-color);
+            transform: scale(1.05);
+            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.3);
+        }
+        
+        .counter {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        
+        .counter-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #f8f9fa;
+            padding: 10px 20px;
+            border-radius: 8px;
+            min-width: 100px;
+        }
+        
+        .counter-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .counter-label {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 25px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            margin-top: 30px;
+            color: #7f8c8d;
+        }
+        
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .social-links a {
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            transition: var(--transition);
+        }
+        
+        .social-links a:hover {
+            color: var(--accent-color);
+            transform: translateY(-3px);
+        }
+        
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .preview {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .main-display {
+                height: 400px;
+            }
+            
+            .counter {
+                flex-wrap: wrap;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .preview {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .main-display {
+                height: 300px;
+            }
+            
+            #image p {
+                font-size: 1.4rem;
+                padding: 20px;
+            }
+        }
+        
+        /* Animation for image loading */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        /* Loading indicator */
+        .loading {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(52, 152, 219, 0.2);
+            border-radius: 50%;
+            border-top-color: var(--primary-color);
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-camera-retro"></i> Phòng Trưng Bày Ảnh Tương Tác</h1>
+            <p class="subtitle">Bài tập JavaScript - Thao tác với DOM</p>
+            <div class="instructions">
+                <p><i class="fas fa-mouse-pointer"></i> <strong>Hướng dẫn:</strong> Di chuột qua ảnh nhỏ để xem ảnh lớn và mô tả. Di chuột ra ngoài để trở về trạng thái ban đầu.</p>
+            </div>
+        </header>
+        
+        <div class="gallery-container">
+            <div class="main-display">
+                <div id="image">
+                    <p>Di chuột qua một ảnh bên dưới để hiển thị ở đây</p>
+                    <div class="image-info">
+                        <p><i class="fas fa-info-circle"></i> Thông tin ảnh sẽ hiển thị ở đây</p>
+                    </div>
+                </div>
+                <div class="loading">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+            
+            <div class="thumbnail-container">
+                <h3><i class="fas fa-images"></i> Bộ sưu tập ảnh</h3>
+                <div class="preview">
+                    <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=300&h=200&fit=crop&auto=format" 
+                         alt="Núi mùa thu với sắc vàng rực rỡ và bầu trời trong xanh"
+                         class="previewPic"
+                         onmouseover="upDate(this)" 
+                         onmouseout="undo()">
+                         
+                    <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=300&h=200&fit=crop&auto=format" 
+                         alt="Rừng cây xanh mướt với ánh nắng xuyên qua tán lá"
+                         class="previewPic"
+                         onmouseover="upDate(this)" 
+                         onmouseout="undo()">
+                         
+                    <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=300&h=200&fit=crop&auto=format" 
+                         alt="Biển hoàng hôn với những con sóng nhẹ nhàng và bầu trời đầy màu sắc"
+                         class="previewPic"
+                         onmouseover="upDate(this)" 
+                         onmouseout="undo()">
+                         
+                    <img src="https://images.unsplash.com/photo-1505118380757-91f5f5632de0?w=300&h=200&fit=crop&auto=format" 
+                         alt="Sa mạc với những đụn cát vàng và bầu trời trong vắt"
+                         class="previewPic"
+                         onmouseover="upDate(this)" 
+                         onmouseout="undo()">
+                         
+                    <img src="https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=300&h=200&fit=crop&auto=format" 
+                         alt="Thành phố về đêm với những tòa nhà cao tầng và ánh đèn rực rỡ"
+                         class="previewPic"
+                         onmouseover="upDate(this)" 
+                         onmouseout="undo()">
+                         
+                    <img src="https://images.unsplash.com/photo-1465101162946-4377e57745c3?w=300&h=200&fit=crop&auto=format" 
+                         alt="Bầu trời đầy sao và dải ngân hà trên nền núi đá"
+                         class="previewPic"
+                         onmouseover="upDate(this)" 
+                         onmouseout="undo()">
+                </div>
+                
+                <div class="counter">
+                    <div class="counter-item">
+                        <span class="counter-value" id="hover-count">0</span>
+                        <span class="counter-label">Lần di chuột</span>
+                    </div>
+                    <div class="counter-item">
+                        <span class="counter-value" id="image-count">6</span>
+                        <span class="counter-label">Ảnh trong bộ sưu tập</span>
+                    </div>
+                    <div class="counter-item">
+                        <span class="counter-value" id="current-time">--:--</span>
+                        <span class="counter-label">Thời gian hiện tại</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Bài tập JavaScript Interactive Photo Gallery - Coursera</p>
+            <p>Thực hiện bởi học viên - <span id="current-year">2024</span></p>
+            <div class="social-links">
+                <a href="#" title="GitHub"><i class="fab fa-github"></i></a>
+                <a href="#" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
+                <a href="#" title="Twitter"><i class="fab fa-twitter"></i></a>
+                <a href="#" title="Facebook"><i class="fab fa-facebook"></i></a>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Biến đếm số lần di chuột
+        let hoverCount = 0;
+        
+        // Hàm cập nhật thời gian
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('vi-VN', { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            document.getElementById('current-time').textContent = timeString;
+        }
+        
+        // Cập nhật năm hiện tại
+        document.getElementById('current-year').textContent = new Date().getFullYear();
+        
+        // Hàm được gọi khi di chuột qua ảnh
+        function upDate(previewPic) {
+            // Tăng số lần di chuột
+            hoverCount++;
+            document.getElementById('hover-count').textContent = hoverCount;
+            
+            // Hiển thị loading
+            document.querySelector('.loading').style.display = 'block';
+            
+            // Kiểm tra xem sự kiện có được kích hoạt không
+            console.log("Sự kiện onmouseover được kích hoạt!");
+            
+            // In thông tin về ảnh được di chuột qua
+            console.log("Thông tin ảnh:");
+            console.log("Alt text: " + previewPic.alt);
+            console.log("Source: " + previewPic.src);
+            
+            // Lấy URL ảnh lớn (thay đổi kích thước từ 300x200 thành 1200x800)
+            const largeImageUrl = previewPic.src.replace('w=300&h=200', 'w=1200&h=800');
+            
+            // Thêm class active cho ảnh chính
+            const imageElement = document.getElementById('image');
+            imageElement.classList.add('active');
+            imageElement.classList.add('fade-in');
+            
+            // Thay đổi văn bản của phần tử có id là "image"
+            imageElement.innerHTML = `
+                <p>${previewPic.alt}</p>
+                <div class="image-info">
+                    <p><i class="fas fa-info-circle"></i> ${previewPic.alt}</p>
+                </div>
+            `;
+            
+            // Thay đổi hình nền của phần tử có id là "image"
+            imageElement.style.backgroundImage = `url('${largeImageUrl}')`;
+            
+            // Đánh dấu ảnh thumbnail đang active
+            document.querySelectorAll('.previewPic').forEach(img => {
+                img.classList.remove('active');
+            });
+            previewPic.classList.add('active');
+            
+            // Ẩn loading sau 0.5 giây
+            setTimeout(() => {
+                document.querySelector('.loading').style.display = 'none';
+            }, 500);
+            
+            // Kiểm tra công việc
+            console.log("Đã cập nhật hình nền thành: " + largeImageUrl);
+        }
+        
+        // Hàm được gọi khi chuột rời khỏi ảnh
+        function undo() {
+            console.log("Sự kiện onmouseout được kích hoạt!");
+            
+            // Loại bỏ class active khỏi ảnh chính
+            const imageElement = document.getElementById('image');
+            imageElement.classList.remove('active');
+            
+            // Đặt lại hình nền về giá trị ban đầu (không có hình nền)
+            imageElement.style.backgroundImage = "url('')";
+            
+            // Đặt lại văn bản về giá trị ban đầu
+            imageElement.innerHTML = `
+                <p>Di chuột qua một ảnh bên dưới để hiển thị ở đây</p>
+                <div class="image-info">
+                    <p><i class="fas fa-info-circle"></i> Thông tin ảnh sẽ hiển thị ở đây</p>
+                </div>
+            `;
+            
+            // Loại bỏ active khỏi tất cả thumbnail
+            document.querySelectorAll('.previewPic').forEach(img => {
+                img.classList.remove('active');
+            });
+            
+            console.log("Đã đặt lại về trạng thái ban đầu");
+        }
+        
+        // Khởi tạo
+        document.addEventListener('DOMContentLoaded', function() {
+            // Cập nhật thời gian mỗi giây
+            updateTime();
+            setInterval(updateTime, 1000);
+            
+            // Thêm hiệu ứng cho các thumbnail khi trang được tải
+            document.querySelectorAll('.previewPic').forEach((img, index) => {
+                setTimeout(() => {
+                    img.style.opacity = '0';
+                    img.style.transform = 'translateY(20px)';
+                    img.style.display = 'block';
+                    
+                    setTimeout(() => {
+                        img.style.transition = 'all 0.5s ease';
+                        img.style.opacity = '1';
+                        img.style.transform = 'translateY(0)';
+                    }, 100);
+                }, index * 100);
+            });
+            
+            console.log("Phòng trưng bày ảnh đã sẵn sàng!");
+        });
+    </script>
+</body>
+</html>
